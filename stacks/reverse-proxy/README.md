@@ -25,13 +25,14 @@ Caddy and a Tailscale container (`reverse-proxy-ts`). Caddy serves
 - The stack creates a Docker network named `proxy`. A stack that joins it as an
   external network is reachable from Caddy by container name.
 - One Let's Encrypt wildcard certificate covers `*.<PROXY_DOMAIN>`, proven
-  through a DNS challenge at Hurricane Electric. A new service needs a
-  Caddyfile block and a DNS override, and nothing at he.net.
+  through a DNS challenge at Hurricane Electric. A new service needs only a
+  Caddyfile block.
 
 ## Requirements outside this stack
 
-- **DNS:** a host override on OPNsense for each name above, pointing to
-  `192.168.60.80`. No public address record is needed.
+- **DNS:** one wildcard host override on OPNsense, `*.<PROXY_DOMAIN>` to
+  `192.168.60.80`. Don't add an override for a single name under it: Unbound
+  then fails to start. No public address record is needed.
 - **he.net:** a TXT record `_acme-challenge.<PROXY_DOMAIN>` with dynamic DNS
   enabled. Its key goes in `.env` as `HE_API_KEY`.
 - **Home Assistant:** Settings > System > Network > HTTP server, with
