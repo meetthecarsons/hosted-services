@@ -8,7 +8,7 @@ rule_files:
 alerting:
   alertmanagers:
     - static_configs:
-        - targets: ['localhost:9093']
+        - targets: ['alertmanager:9093']
 
 scrape_configs:
   - job_name: node
@@ -20,9 +20,11 @@ scrape_configs:
 
   - job_name: cadvisor
     static_configs:
-      - targets: ['localhost:8085']
+      - targets: ['cadvisor:8085']
         labels:
           host: tardis
+          # Keeps the series continuous; a new value would fire ContainerDisappeared
+          instance: localhost:8085
       - targets: ['crafty.eland-wyrm.ts.net:8085']
         labels:
           host: crafty

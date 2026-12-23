@@ -3,7 +3,6 @@ services:
     image: prom/prometheus:latest
     container_name: prometheus
     user: "2000:2000"
-    network_mode: service:tailscale
     volumes:
       - ./config/prometheus:/etc/prometheus
       - /mnt/fast-pool-01/appdata/prometheus/data:/prometheus
@@ -31,7 +30,9 @@ services:
     image: grafana/grafana:latest
     container_name: grafana
     user: "2000:2000"
-    network_mode: service:tailscale
+    networks:  # proxy: lets the reverse-proxy stack reach Grafana
+      - default
+      - proxy
     volumes:
       - /mnt/fast-pool-01/appdata/grafana/data:/var/lib/grafana
       - ./config/grafana/provisioning:/etc/grafana/provisioning:ro
@@ -46,7 +47,6 @@ services:
     image: prom/alertmanager:latest
     container_name: alertmanager
     user: "2000:2000"
-    network_mode: service:tailscale
     volumes:
       - ./config/alertmanager:/etc/alertmanager
       - /mnt/fast-pool-01/appdata/alertmanager/data:/alertmanager
@@ -72,7 +72,6 @@ services:
   ntfy-alertmanager:
     image: xenrox/ntfy-alertmanager:latest
     container_name: ntfy-alertmanager
-    network_mode: service:tailscale
     depends_on:
       ntfy-bridge-config:
         condition: service_completed_successfully
@@ -83,7 +82,8 @@ services:
   cadvisor:
     image: gcr.io/cadvisor/cadvisor:latest
     container_name: cadvisor
-    network_mode: service:tailscale
+    environment:  # the image's health check assumes port 8080
+      - CADVISOR_HEALTHCHECK_URL=http://localhost:8085/healthz
     command:
       - --port=8085
       - --docker_only=true
@@ -97,26 +97,10 @@ services:
       - /dev/kmsg
     restart: unless-stopped
 
-  tailscale:
-    image: tailscale/tailscale:latest
-    container_name: monitoring-ts
-    hostname: graf  # Hostname for this node on the tailnet
-    restart: unless-stopped
-    environment:
-      - TS_AUTH_KEY=${TS_AUTH_KEY}  # Tailscale auth key for auto-login
-      - TS_EXTRA_ARGS=--advertise-tags=tag:containers
-      - TS_STATE_DIR=/var/lib/tailscale  # Persistent state directory
-      - TS_BOOT_TIMEOUT=8760h  # Wait for the network; an exit here orphans containers sharing this namespace
-      - TS_SERVE_CONFIG=/config/serve.json
-    volumes:
-      - monitoring-ts:/var/lib/tailscale  # Persistent state
-      - /dev/net/tun:/dev/net/tun  # Required for Tailscale
-      - ./ts-serve.json:/config/serve.json:ro
-    cap_add:
-      - NET_ADMIN  # Required for Tailscale to manage network interfaces
-
 volumes:
-  monitoring-ts:
-    driver: local
   ntfy-bridge-config:
     driver: local
+
+networks:
+  proxy:
+    external: true  # Created by the reverse-proxy stack

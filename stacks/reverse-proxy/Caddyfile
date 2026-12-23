@@ -45,6 +45,16 @@
 		reverse_proxy librofm-downloader:8080
 	}
 
+	@photos host photos.{$PROXY_DOMAIN}
+	handle @photos {
+		reverse_proxy immich-server:2283
+	}
+
+	@graf host graf.{$PROXY_DOMAIN}
+	handle @graf {
+		reverse_proxy grafana:3000
+	}
+
 	# arrgh-proton, through the ports gluetun publishes on tardis
 	@sonarr host sonarr.{$PROXY_DOMAIN}
 	handle @sonarr {

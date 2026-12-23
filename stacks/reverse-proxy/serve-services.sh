@@ -13,3 +13,5 @@ serve jelly http://jellyfin:8096
 serve audiobooks http://audiobookshelf:80
 serve librofm http://librofm-downloader:8080
 serve glance http://glance:8080
+serve photos http://immich-server:2283
+serve graf http://grafana:3000

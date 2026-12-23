@@ -10,6 +10,8 @@ Caddy and a Tailscale container (`reverse-proxy-ts`). Caddy serves
 | `https://jelly.<PROXY_DOMAIN>` | `jellyfin:8096`, over the `proxy` network |
 | `https://audiobooks.<PROXY_DOMAIN>` | `audiobookshelf:80`, over the `proxy` network |
 | `https://librofm.<PROXY_DOMAIN>` | `librofm-downloader:8080`, over the `proxy` network |
+| `https://photos.<PROXY_DOMAIN>` | `immich-server:2283`, over the `proxy` network |
+| `https://graf.<PROXY_DOMAIN>` | `grafana:3000`, over the `proxy` network |
 | `https://glance.<PROXY_DOMAIN>` | `glance:8080`, over the `proxy` network |
 | `https://sonarr.<PROXY_DOMAIN>` | `192.168.60.80:8989` |
 | `https://sonarr-anime.<PROXY_DOMAIN>` | `192.168.60.80:8990` |
@@ -38,6 +40,8 @@ Caddy and a Tailscale container (`reverse-proxy-ts`). Caddy serves
 | Service | Backend |
 |---|---|
 | `svc:music` | `http://navidrome:4533` |
+| `svc:photos` | `http://immich-server:2283` |
+| `svc:graf` | `http://grafana:3000` |
 | `svc:jelly` | `http://jellyfin:8096` |
 | `svc:audiobooks` | `http://audiobookshelf:80` |
 | `svc:librofm` | `http://librofm-downloader:8080` |

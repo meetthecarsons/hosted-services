@@ -1,17 +1,25 @@
 # monitoring
 
 Prometheus + Grafana + Alertmanager + ntfy-alertmanager bridge + cAdvisor,
-with tardis's node_exporter alongside. Grafana, Prometheus, Alertmanager,
-the bridge, and cAdvisor all share the tailscale sidecar's network namespace
-(tailnet node `graf`) and talk over localhost:
+with tardis's node_exporter alongside. The containers share the stack's default
+network and reach each other by service name. `node_exporter` uses the host's
+network.
 
-| Service | Port (in shared netns) |
+| Service | Port |
 |---|---|
 | grafana | 3000 |
 | prometheus | 9090 |
 | alertmanager | 9093 |
 | ntfy-alertmanager | 8080 |
 | cadvisor | 8085 |
+
+Only Grafana also joins the external `proxy` network, which the `reverse-proxy`
+stack creates. It is served as `https://graf.<tailnet>.ts.net` (Tailscale
+Service `svc:graf`) and `https://graf.<PROXY_DOMAIN>`. The other ports are not
+published.
+
+The tardis cAdvisor keeps the `instance` label `localhost:8085`, so its series
+stay continuous.
 
 ## Alerting path
 

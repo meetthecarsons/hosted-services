@@ -4,7 +4,6 @@ datasources:
     uid: alertmanager
     type: alertmanager
     access: proxy
-    # Grafana shares the tailscale sidecar's network namespace with Alertmanager.
-    url: http://localhost:9093
+    url: http://alertmanager:9093
     jsonData:
       implementation: prometheus

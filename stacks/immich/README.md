@@ -26,6 +26,13 @@ cd ~/hosted-services/stacks/immich
 docker compose up -d
 ```
 
+## How it's reached
+
+`immich-server` joins the external `proxy` network, which the `reverse-proxy`
+stack creates. It is served as `https://photos.<tailnet>.ts.net` (Tailscale
+Service `svc:photos`) and `https://photos.<PROXY_DOMAIN>`. The server finds
+machine learning at its default address, `http://immich-machine-learning:3003`.
+
 ## Hardware acceleration (Intel Quick Sync)
 
 Both containers already pass through `/dev/dri` for the host's Intel iGPU:
