@@ -11,17 +11,12 @@ Upstream: [burntcookie90/librofm-downloader](https://github.com/burntcookie90/li
 
 ## How it's wired
 
-- The `librofm-downloader` container runs with `network_mode:
-  service:tailscale`, so it shares the sidecar's network namespace.
-  Because of that, the `${LIBROFM_PORT}:8080` LAN port mapping lives on
-  the `tailscale` service, not on `librofm-downloader`.
-- `ts-serve.json` is mounted into the sidecar as its `TS_SERVE_CONFIG`:
-  Tailscale serve terminates HTTPS on 443 and proxies to `localhost:8080`.
-  Tailnet clients use `https://librofm.<tailnet>.ts.net`; LAN clients can
-  still hit the host directly on `${LIBROFM_PORT}`.
-- `TS_AUTH_KEY` (in `.env` / `.env.sops`) is only needed for the first
-  login — node state persists in the `librofm-downloader-ts` volume. The
-  node is tagged `tag:containers`.
+- `librofm-downloader` joins the external `proxy` network, which the `reverse-proxy`
+  stack creates. Deploy that stack first.
+- Tailnet clients use `https://librofm.<tailnet>.ts.net`, the Tailscale Service
+  `svc:librofm`, which the `reverse-proxy` stack hosts.
+- LAN clients use `https://librofm.<PROXY_DOMAIN>`, or the host directly on
+  `${LIBROFM_PORT}`.
 - `LIBROFM_MEDIA` bind-mounts straight into the Audiobookshelf library
   root (`/mnt/bulk-pool-01/data/media/audiobooks`) — no staging directory.
   The tool creates one folder per book (`PATH_PATTERN`) and skips

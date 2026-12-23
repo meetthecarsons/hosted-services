@@ -7,7 +7,10 @@ Caddy and a Tailscale container (`reverse-proxy-ts`). Caddy serves
 |---|---|
 | `https://ha.<PROXY_DOMAIN>` | Home Assistant, `192.168.40.10:8123` |
 | `https://music.<PROXY_DOMAIN>` | `navidrome:4533`, over the `proxy` network |
-| `https://glance.<PROXY_DOMAIN>` | `glance-ts:8080`, over the `proxy` network |
+| `https://jelly.<PROXY_DOMAIN>` | `jellyfin:8096`, over the `proxy` network |
+| `https://audiobooks.<PROXY_DOMAIN>` | `audiobookshelf:80`, over the `proxy` network |
+| `https://librofm.<PROXY_DOMAIN>` | `librofm-downloader:8080`, over the `proxy` network |
+| `https://glance.<PROXY_DOMAIN>` | `glance:8080`, over the `proxy` network |
 | `https://sonarr.<PROXY_DOMAIN>` | `192.168.60.80:8989` |
 | `https://sonarr-anime.<PROXY_DOMAIN>` | `192.168.60.80:8990` |
 | `https://radarr.<PROXY_DOMAIN>` | `192.168.60.80:7878` |
@@ -35,6 +38,10 @@ Caddy and a Tailscale container (`reverse-proxy-ts`). Caddy serves
 | Service | Backend |
 |---|---|
 | `svc:music` | `http://navidrome:4533` |
+| `svc:jelly` | `http://jellyfin:8096` |
+| `svc:audiobooks` | `http://audiobookshelf:80` |
+| `svc:librofm` | `http://librofm-downloader:8080` |
+| `svc:glance` | `http://glance:8080` |
 
 `serve-services.sh` holds the list. Run it after `make deploy` when you add a
 line. Each Service also needs, in the Tailscale admin console, a definition with

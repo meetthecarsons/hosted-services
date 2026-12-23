@@ -20,15 +20,29 @@
 		reverse_proxy 192.168.40.10:8123
 	}
 
-	# Glance shares its Tailscale container's network, so that is the name to reach
 	@glance host glance.{$PROXY_DOMAIN}
 	handle @glance {
-		reverse_proxy glance-ts:8080
+		reverse_proxy glance:8080
 	}
 
 	@music host music.{$PROXY_DOMAIN}
 	handle @music {
 		reverse_proxy navidrome:4533
+	}
+
+	@jelly host jelly.{$PROXY_DOMAIN}
+	handle @jelly {
+		reverse_proxy jellyfin:8096
+	}
+
+	@audiobooks host audiobooks.{$PROXY_DOMAIN}
+	handle @audiobooks {
+		reverse_proxy audiobookshelf:80
+	}
+
+	@librofm host librofm.{$PROXY_DOMAIN}
+	handle @librofm {
+		reverse_proxy librofm-downloader:8080
 	}
 
 	# arrgh-proton, through the ports gluetun publishes on tardis

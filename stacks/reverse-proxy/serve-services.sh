@@ -9,3 +9,7 @@ serve() {
 }
 
 serve music http://navidrome:4533
+serve jelly http://jellyfin:8096
+serve audiobooks http://audiobookshelf:80
+serve librofm http://librofm-downloader:8080
+serve glance http://glance:8080
