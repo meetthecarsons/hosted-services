@@ -17,6 +17,7 @@ tardis (ds-s-01, 192.168.60.80 / tailnet "tardis")
   - jellyfin          # media server (tailnet "jelly")
   - monitoring        # prometheus + grafana + alertmanager + ntfy bridge + cadvisor + node_exporter (tailnet "graf")
   - navidrome         # music library, Subsonic API (tailnet "music")
+  - reverse-proxy     # Caddy on :80/:443, HTTPS for *.<PROXY_DOMAIN> on the LAN (tailnet "proxy")
   - syncthing         # phone-to-tardis file sync (audiobook downloads, SMS/MMS backup); no sidecar, bound to tardis's own tailnet address
   - vaultwarden       # password manager (tailnet "vault")
 
@@ -34,7 +35,7 @@ Not deployed anywhere right now (repo definitions only):
   - mealie            # stale deployed copy in /opt/stacks/mealie, not running
   - nextcloud
   - minecraft-bedrock
-  - internal / random / reverse-proxy
+  - internal / random
   - arm               # disc ripper; not running
 ```
 
