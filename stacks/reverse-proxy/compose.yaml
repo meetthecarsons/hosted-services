@@ -4,9 +4,12 @@ services:
     image: reverse-proxy-caddy:local
     container_name: caddy
     restart: unless-stopped
-    network_mode: service:tailscale  # Share network with Tailscale container for localhost access
-    depends_on:
-      - tailscale
+    networks:
+      - proxy
+    ports:  # LAN ports
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"  # HTTP/3
     environment:
       - PROXY_DOMAIN=${PROXY_DOMAIN}
       - HE_API_KEY=${HE_API_KEY}  # DDNS key for the _acme-challenge TXT record only
@@ -31,10 +34,6 @@ services:
     volumes:
       - reverse-proxy-ts:/var/lib/tailscale  # Persistent state
       - /dev/net/tun:/dev/net/tun  # Required for Tailscale
-    ports:  # Caddy's LAN ports; they live here because Caddy shares this network
-      - "80:80"
-      - "443:443"
-      - "443:443/udp"  # HTTP/3
     cap_add:
       - NET_ADMIN  # Required for Tailscale to manage network interfaces
 

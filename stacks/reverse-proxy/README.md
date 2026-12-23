@@ -1,18 +1,26 @@
 # Reverse proxy
 
-Caddy with a Tailscale sidecar (`reverse-proxy-ts`). Caddy serves
+Caddy and a Tailscale container (`reverse-proxy-ts`). Caddy serves
 `<name>.<PROXY_DOMAIN>` to the LAN on tardis's ports 80 and 443.
 
 | Name | Backend |
 |---|---|
 | `https://ha.<PROXY_DOMAIN>` | Home Assistant, `192.168.40.10:8123` |
+| `https://sonarr.<PROXY_DOMAIN>` | `192.168.60.80:8989` |
+| `https://sonarr-anime.<PROXY_DOMAIN>` | `192.168.60.80:8990` |
+| `https://radarr.<PROXY_DOMAIN>` | `192.168.60.80:7878` |
+| `https://radarr-anime.<PROXY_DOMAIN>` | `192.168.60.80:7879` |
+| `https://prowlarr.<PROXY_DOMAIN>` | `192.168.60.80:9696` |
+| `https://prowlarr-public.<PROXY_DOMAIN>` | `192.168.60.80:9697` |
+| `https://bazarr.<PROXY_DOMAIN>` | `192.168.60.80:6767` |
+| `https://qbittorrent.<PROXY_DOMAIN>` | `192.168.60.80:8081` |
+| `https://listenarr.<PROXY_DOMAIN>` | `192.168.60.80:4545` |
 
 ## How it's wired
 
-- `caddy` runs with `network_mode: service:tailscale`, so its port mappings
-  live on the `tailscale` service. Recreate the two together
-  (`docker compose up -d`), never the sidecar alone.
-- The sidecar joins the tailnet as `proxy`, tagged `tag:containers`. It has no
+- `caddy` has its own network namespace and publishes ports 80 and 443, so
+  restarting `reverse-proxy-ts` does not affect the LAN names.
+- `reverse-proxy-ts` joins the tailnet as `proxy`, tagged `tag:containers`. It has no
   serve config, so it publishes no services to the tailnet.
 - The stack creates a Docker network named `proxy`. A stack that joins it as an
   external network is reachable from Caddy by container name.
@@ -22,8 +30,8 @@ Caddy with a Tailscale sidecar (`reverse-proxy-ts`). Caddy serves
 
 ## Requirements outside this stack
 
-- **DNS:** a host override on OPNsense, `ha.<PROXY_DOMAIN>` to `192.168.60.80`.
-  No public address record is needed.
+- **DNS:** a host override on OPNsense for each name above, pointing to
+  `192.168.60.80`. No public address record is needed.
 - **he.net:** a TXT record `_acme-challenge.<PROXY_DOMAIN>` with dynamic DNS
   enabled. Its key goes in `.env` as `HE_API_KEY`.
 - **Home Assistant:** Settings > System > Network > HTTP server, with

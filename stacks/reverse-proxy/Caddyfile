@@ -20,6 +20,44 @@
 		reverse_proxy 192.168.40.10:8123
 	}
 
+	# arrgh-proton, through the ports gluetun publishes on tardis
+	@sonarr host sonarr.{$PROXY_DOMAIN}
+	handle @sonarr {
+		reverse_proxy 192.168.60.80:8989
+	}
+	@sonarr-anime host sonarr-anime.{$PROXY_DOMAIN}
+	handle @sonarr-anime {
+		reverse_proxy 192.168.60.80:8990
+	}
+	@radarr host radarr.{$PROXY_DOMAIN}
+	handle @radarr {
+		reverse_proxy 192.168.60.80:7878
+	}
+	@radarr-anime host radarr-anime.{$PROXY_DOMAIN}
+	handle @radarr-anime {
+		reverse_proxy 192.168.60.80:7879
+	}
+	@prowlarr host prowlarr.{$PROXY_DOMAIN}
+	handle @prowlarr {
+		reverse_proxy 192.168.60.80:9696
+	}
+	@prowlarr-public host prowlarr-public.{$PROXY_DOMAIN}
+	handle @prowlarr-public {
+		reverse_proxy 192.168.60.80:9697
+	}
+	@bazarr host bazarr.{$PROXY_DOMAIN}
+	handle @bazarr {
+		reverse_proxy 192.168.60.80:6767
+	}
+	@qbittorrent host qbittorrent.{$PROXY_DOMAIN}
+	handle @qbittorrent {
+		reverse_proxy 192.168.60.80:8081
+	}
+	@listenarr host listenarr.{$PROXY_DOMAIN}
+	handle @listenarr {
+		reverse_proxy 192.168.60.80:4545
+	}
+
 	handle {
 		abort
 	}
