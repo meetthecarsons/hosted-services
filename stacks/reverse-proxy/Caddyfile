@@ -10,6 +10,8 @@
 		}
 		# Check the challenge record at HE itself, not through the LAN resolver
 		resolvers ns1.he.net
+		# HE can take over 2 minutes to publish a change, Caddy's default limit
+		propagation_timeout 10m
 	}
 
 	# Home Assistant (haos VM on pve01)
