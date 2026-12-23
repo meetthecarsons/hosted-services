@@ -55,6 +55,11 @@
 		reverse_proxy grafana:3000
 	}
 
+	@vault host vault.{$PROXY_DOMAIN}
+	handle @vault {
+		reverse_proxy vaultwarden:80
+	}
+
 	# arrgh-proton, through the ports gluetun publishes on tardis
 	@sonarr host sonarr.{$PROXY_DOMAIN}
 	handle @sonarr {

@@ -4,7 +4,9 @@ services:
     container_name: vaultwarden
     restart: unless-stopped
     user: "2000:2000" # Run as apps user to match NFS mount ownership
-    network_mode: service:tailscale  # Share network with Tailscale container for localhost access
+    networks:  # proxy: lets the reverse-proxy stack reach Vaultwarden
+      - default
+      - proxy
     environment:
       - DOMAIN=https://${DOMAIN}
       - SIGNUPS_ALLOWED=true
@@ -23,24 +25,6 @@ services:
     volumes:
       - ${DATA_DIR}:/data  # Bind mount to NFS for persistence
 
-  tailscale:
-    image: tailscale/tailscale:latest
-    container_name: vaultwarden-ts
-    hostname: ${TS_HOSTNAME}  # Hostname for this node on the tailnet
-    restart: unless-stopped
-    environment:
-      - TS_AUTH_KEY=${TS_AUTH_KEY}  # Tailscale auth key for auto-login
-      - TS_EXTRA_ARGS=--advertise-tags=tag:containers
-      - TS_STATE_DIR=/var/lib/tailscale  # Persistent state directory
-      - TS_BOOT_TIMEOUT=8760h  # Wait for the network; an exit here orphans containers sharing this namespace
-      - TS_SERVE_CONFIG=/config/serve.json  # HTTPS proxy config (declarative; matches the other sidecars)
-    volumes:
-      - vaultwarden-ts:/var/lib/tailscale  # Persistent state
-      - ./ts-serve.json:/config/serve.json:ro
-      - /dev/net/tun:/dev/net/tun  # Required for Tailscale
-    cap_add:
-      - NET_ADMIN  # Required for Tailscale to manage network interfaces
-
-volumes:
-  vaultwarden-ts:
-    driver: local
+networks:
+  proxy:
+    external: true  # Created by the reverse-proxy stack
