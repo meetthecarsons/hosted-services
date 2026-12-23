@@ -1,24 +1,46 @@
-version: "3.8"
-
 services:
-  proxy:
+  caddy:
     image: caddy:2
-    container_name: internal-proxy
-    ports:
-      - "80:80"    # expose if clients on LAN/Internet need it
-      - "443:443"
+    container_name: caddy
+    restart: unless-stopped
+    network_mode: service:tailscale  # Share network with Tailscale container for localhost access
+    depends_on:
+      - tailscale
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
-      - caddy_data:/data
-      - caddy_config:/config
+      - caddy-data:/data  # Holds the local CA; losing it means re-trusting a new root on every device
+      - caddy-config:/config
+
+  tailscale:
+    image: tailscale/tailscale:latest
+    container_name: reverse-proxy-ts
+    hostname: proxy  # Hostname for this node on the tailnet
+    restart: unless-stopped
     networks:
-      - internal
+      - proxy
+    environment:
+      - TS_AUTH_KEY=${TS_AUTH_KEY}  # Tailscale auth key for auto-login
+      - TS_EXTRA_ARGS=--advertise-tags=tag:containers
+      - TS_STATE_DIR=/var/lib/tailscale  # Persistent state directory
+    volumes:
+      - reverse-proxy-ts:/var/lib/tailscale  # Persistent state
+      - /dev/net/tun:/dev/net/tun  # Required for Tailscale
+    ports:  # Caddy's LAN ports; they live here because Caddy shares this network
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"  # HTTP/3
+    cap_add:
+      - NET_ADMIN  # Required for Tailscale to manage network interfaces
 
 volumes:
-  caddy_data:
-  caddy_config:
+  caddy-data:
+    driver: local
+  caddy-config:
+    driver: local
+  reverse-proxy-ts:
+    driver: local
 
 networks:
-  internal:
+  proxy:
+    name: proxy  # Fixed name so other stacks can join it as an external network
     driver: bridge
-    name: internal   # created along with the proxy stack

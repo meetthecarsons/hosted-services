@@ -1,10 +1,11 @@
-# Wildcard rule for services ending in .svc.internal
-# the backend name is the hostname without the suffix
+{
+	# No public CA issues certs for .lan, so sign everything with Caddy's own CA.
+	local_certs
+	# The container can't add the CA to anyone's trust store; see README.md.
+	skip_install_trust
+}
 
-*.svc.internal {
-    reverse_proxy {http.request.host.strip_suffix(".svc.internal")}
-
-    # use Caddy's internal CA; clients must trust it or you can omit for
-    # plaintext HTTP on the LAN
-    tls internal
+# Home Assistant (haos VM on pve01)
+ha.lan {
+	reverse_proxy 192.168.40.10:8123
 }
