@@ -52,6 +52,14 @@ line. Each Service also needs, in the Tailscale admin console, a definition with
 endpoint `tcp:443` and an `autoApprovers` entry for `tag:containers`. A machine
 with the same name must be renamed first.
 
+Define the Service before running the script. If a Service was advertised
+before it existed, or under a wrong name, it stays unapproved. Clear it and run
+the script again:
+
+```bash
+docker exec reverse-proxy-ts tailscale serve clear svc:<name>
+```
+
 ## Requirements outside this stack
 
 - **DNS:** one wildcard host override on OPNsense, `*.<PROXY_DOMAIN>` to
