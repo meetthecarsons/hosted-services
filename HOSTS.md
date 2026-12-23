@@ -18,7 +18,6 @@ tardis (ds-s-01, 192.168.60.80 / tailnet "tardis")
   - monitoring        # prometheus + grafana + alertmanager + ntfy bridge + cadvisor + node_exporter (tailnet "graf", via reverse-proxy)
   - navidrome         # music library, Subsonic API (tailnet "music", via reverse-proxy)
   - reverse-proxy     # Caddy on :80/:443, HTTPS for *.<PROXY_DOMAIN> on the LAN (tailnet "proxy")
-  - syncthing         # phone-to-tardis file sync (audiobook downloads, SMS/MMS backup); no sidecar, bound to tardis's own tailnet address
   - vaultwarden       # password manager (tailnet "vault", via reverse-proxy)
 
 crafty (192.168.60.81 / tailnet "crafty")

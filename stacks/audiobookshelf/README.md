@@ -13,9 +13,9 @@ library (see `planning/podcast-library.md`).
 - LAN clients use `https://audiobooks.<PROXY_DOMAIN>`, or the host directly on
   `${ABS_PORT}`.
 - `ABS_AUDIOBOOKS` bind-mounts the library root
-  (`/mnt/bulk-pool-01/data/media/audiobooks`), the same path the
-  `syncthing` stack's `_incoming` folder lands purchased zips into and
-  (eventually) the Listenarr torrent-acquisition path hardlinks into.
+  (`/mnt/bulk-pool-01/data/media/audiobooks`), the same path
+  `librofm-downloader` writes purchases into and (eventually) the Listenarr
+  torrent-acquisition path hardlinks into.
 - `ABS_PODCASTS` bind-mounts a second library root
   (`/mnt/bulk-pool-01/data/media/podcasts`), added as a separate
   Audiobookshelf library of type Podcast. Unlike audiobooks, nothing
