@@ -41,6 +41,7 @@ Caddy and a Tailscale container (`reverse-proxy-ts`). Caddy serves
 | Service | Backend |
 |---|---|
 | `svc:music` | `http://navidrome:4533` |
+| `svc:ha` | `http://192.168.40.10:8123` |
 | `svc:vault` | `http://vaultwarden:80` |
 | `svc:photos` | `http://immich-server:2283` |
 | `svc:graf` | `http://grafana:3000` |
