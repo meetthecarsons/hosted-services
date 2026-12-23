@@ -1,23 +1,17 @@
 # Navidrome
 
-Navidrome with a Tailscale sidecar (`navidrome-ts`) for tailnet access,
-serving the owner's wife's Bandcamp purchases as a Spotify-like music
+Navidrome, serving the owner's wife's Bandcamp purchases as a Spotify-like music
 library (see `planning/music-library.md` in the outer repo).
 
 ## How it's wired
 
-- The `navidrome` container runs with `network_mode: service:tailscale`, so
-  it shares the sidecar's network namespace. Because of that, the
-  `${NAVIDROME_PORT}:4533` LAN port mapping lives on the `tailscale`
-  service, not on `navidrome`.
-- `ts-serve.json` is mounted into the sidecar as its `TS_SERVE_CONFIG`:
-  Tailscale serve terminates HTTPS on 443 and proxies to `localhost:4533`.
-  Tailnet clients (including Subsonic-compatible mobile apps) use
-  `https://music.<tailnet>.ts.net`; LAN clients can still hit the host
-  directly on `${NAVIDROME_PORT}`.
-- `TS_AUTH_KEY` (in `.env` / `.env.sops`) is only needed for the first
-  login — node state persists in the `navidrome-ts` volume. The node is
-  tagged `tag:containers`.
+- `navidrome` joins the external `proxy` network, which the `reverse-proxy`
+  stack creates. Deploy that stack first.
+- Tailnet clients (including Subsonic-compatible mobile apps) use
+  `https://music.<tailnet>.ts.net`, the Tailscale Service `svc:music`, which
+  the `reverse-proxy` stack hosts.
+- LAN clients use `https://music.<PROXY_DOMAIN>`, or the host directly on
+  `${NAVIDROME_PORT}`.
 - The official image has no `PUID`/`PGID` environment variables; ownership
   is set via the compose `user:` field instead (`2000:2000`, the `apps`
   service user).

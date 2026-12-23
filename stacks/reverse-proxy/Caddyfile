@@ -26,6 +26,11 @@
 		reverse_proxy glance-ts:8080
 	}
 
+	@music host music.{$PROXY_DOMAIN}
+	handle @music {
+		reverse_proxy navidrome:4533
+	}
+
 	# arrgh-proton, through the ports gluetun publishes on tardis
 	@sonarr host sonarr.{$PROXY_DOMAIN}
 	handle @sonarr {

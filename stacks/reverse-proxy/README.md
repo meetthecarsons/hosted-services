@@ -6,6 +6,7 @@ Caddy and a Tailscale container (`reverse-proxy-ts`). Caddy serves
 | Name | Backend |
 |---|---|
 | `https://ha.<PROXY_DOMAIN>` | Home Assistant, `192.168.40.10:8123` |
+| `https://music.<PROXY_DOMAIN>` | `navidrome:4533`, over the `proxy` network |
 | `https://glance.<PROXY_DOMAIN>` | `glance-ts:8080`, over the `proxy` network |
 | `https://sonarr.<PROXY_DOMAIN>` | `192.168.60.80:8989` |
 | `https://sonarr-anime.<PROXY_DOMAIN>` | `192.168.60.80:8990` |
@@ -21,13 +22,24 @@ Caddy and a Tailscale container (`reverse-proxy-ts`). Caddy serves
 
 - `caddy` has its own network namespace and publishes ports 80 and 443, so
   restarting `reverse-proxy-ts` does not affect the LAN names.
-- `reverse-proxy-ts` joins the tailnet as `proxy`, tagged `tag:containers`. It has no
-  serve config, so it publishes no services to the tailnet.
+- `reverse-proxy-ts` joins the tailnet as `proxy`, tagged `tag:containers`, and hosts the
+  Tailscale Services listed below.
 - The stack creates a Docker network named `proxy`. A stack that joins it as an
   external network is reachable from Caddy by container name.
 - One Let's Encrypt wildcard certificate covers `*.<PROXY_DOMAIN>`, proven
   through a DNS challenge at Hurricane Electric. A new service needs only a
   Caddyfile block.
+
+## Tailnet names
+
+| Service | Backend |
+|---|---|
+| `svc:music` | `http://navidrome:4533` |
+
+`serve-services.sh` holds the list. Run it after `make deploy` when you add a
+line. Each Service also needs, in the Tailscale admin console, a definition with
+endpoint `tcp:443` and an `autoApprovers` entry for `tag:containers`. A machine
+with the same name must be renamed first.
 
 ## Requirements outside this stack
 
