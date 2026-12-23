@@ -1,11 +1,24 @@
 {
-	# No public CA issues certs for .lan, so sign everything with Caddy's own CA.
-	local_certs
-	# The container can't add the CA to anyone's trust store; see README.md.
-	skip_install_trust
+	acme_ca {$ACME_CA}
 }
 
-# Home Assistant (haos VM on pve01)
-ha.lan {
-	reverse_proxy 192.168.40.10:8123
+# One wildcard certificate, proven by DNS, so nothing is exposed to the internet
+*.{$PROXY_DOMAIN} {
+	tls {
+		dns he {
+			api_key {env.HE_API_KEY}
+		}
+		# Check the challenge record at HE itself, not through the LAN resolver
+		resolvers ns1.he.net
+	}
+
+	# Home Assistant (haos VM on pve01)
+	@ha host ha.{$PROXY_DOMAIN}
+	handle @ha {
+		reverse_proxy 192.168.40.10:8123
+	}
+
+	handle {
+		abort
+	}
 }

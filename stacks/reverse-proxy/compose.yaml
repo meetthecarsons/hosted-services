@@ -1,14 +1,19 @@
 services:
   caddy:
-    image: caddy:2
+    build: .  # Caddy plus the Hurricane Electric DNS module
+    image: reverse-proxy-caddy:local
     container_name: caddy
     restart: unless-stopped
     network_mode: service:tailscale  # Share network with Tailscale container for localhost access
     depends_on:
       - tailscale
+    environment:
+      - PROXY_DOMAIN=${PROXY_DOMAIN}
+      - HE_API_KEY=${HE_API_KEY}  # DDNS key for the _acme-challenge TXT record only
+      - ACME_CA=${ACME_CA:-https://acme-v02.api.letsencrypt.org/directory}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
-      - caddy-data:/data  # Holds the local CA; losing it means re-trusting a new root on every device
+      - caddy-data:/data  # Certificates and the ACME account
       - caddy-config:/config
 
   tailscale:
