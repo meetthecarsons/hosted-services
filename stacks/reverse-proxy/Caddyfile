@@ -20,6 +20,12 @@
 		reverse_proxy 192.168.40.10:8123
 	}
 
+	# Glance shares its Tailscale container's network, so that is the name to reach
+	@glance host glance.{$PROXY_DOMAIN}
+	handle @glance {
+		reverse_proxy glance-ts:8080
+	}
+
 	# arrgh-proton, through the ports gluetun publishes on tardis
 	@sonarr host sonarr.{$PROXY_DOMAIN}
 	handle @sonarr {

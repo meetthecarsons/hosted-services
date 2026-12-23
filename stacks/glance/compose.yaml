@@ -19,6 +19,9 @@ services:
     container_name: glance-ts
     hostname: glance  # Hostname for this node on the tailnet
     restart: unless-stopped
+    networks:  # proxy: lets the reverse-proxy stack reach Glance
+      - default
+      - proxy
     environment:
       - TS_AUTH_KEY=${TS_AUTH_KEY}  # Tailscale auth key for auto-login
       - TS_EXTRA_ARGS=--advertise-tags=tag:containers
@@ -35,3 +38,7 @@ services:
 volumes:
   glance-ts:
     driver: local
+
+networks:
+  proxy:
+    external: true  # Created by the reverse-proxy stack

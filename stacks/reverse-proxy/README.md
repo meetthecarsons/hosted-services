@@ -6,6 +6,7 @@ Caddy and a Tailscale container (`reverse-proxy-ts`). Caddy serves
 | Name | Backend |
 |---|---|
 | `https://ha.<PROXY_DOMAIN>` | Home Assistant, `192.168.40.10:8123` |
+| `https://glance.<PROXY_DOMAIN>` | `glance-ts:8080`, over the `proxy` network |
 | `https://sonarr.<PROXY_DOMAIN>` | `192.168.60.80:8989` |
 | `https://sonarr-anime.<PROXY_DOMAIN>` | `192.168.60.80:8990` |
 | `https://radarr.<PROXY_DOMAIN>` | `192.168.60.80:7878` |
